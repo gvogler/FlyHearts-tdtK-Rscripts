@@ -1,0 +1,313 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.fk{display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans)}
+.fk-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0}
+.fk-lead{font-size:var(--cds-font-size-heading);margin:var(--cds-gap-sm) 0 0;max-width:62ch}
+.fk-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
+.fk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:var(--cds-gap-md)}
+.fk-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.fk-kpi-l{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fk-kpi-v{font-family:var(--font-anthropic-serif);font-size:clamp(26px,3vw,34px);line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.fk-kpi-s{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.fk h2{font-size:var(--cds-font-size-title);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.fk-sub{color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md);font-size:var(--cds-font-size-body)}
+.fk-scroll{overflow-x:auto}
+.fk-tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-body)}
+.fk-tab th{text-align:right;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 6px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.fk-tab th.l,.fk-tab td.l{text-align:left}
+.fk-tab td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.fk-tab tbody tr{cursor:pointer}
+.fk-tab tbody tr:hover td{background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
+.fk-tab tbody tr.sel td{background:color-mix(in srgb,var(--color-fg) 9%,transparent)}
+.fk-rk{font-weight:var(--cds-font-weight-medium);width:2.5em}
+.fk-barc{width:32%;min-width:120px}
+.fk-bar{height:12px;border-radius:2px}
+.fk-g{display:inline-block;min-width:2em;text-align:center;border-radius:3px;padding:1px 0}
+.g1{background:color-mix(in srgb,var(--color-ok) 45%,transparent)}
+.g2{background:color-mix(in srgb,var(--color-ok) 20%,transparent)}
+.g3{background:color-mix(in srgb,var(--color-fg) 6%,transparent)}
+.g4{background:color-mix(in srgb,var(--color-warn) 25%,transparent)}
+.g5{background:color-mix(in srgb,var(--color-bad) 28%,transparent)}
+.g6{background:color-mix(in srgb,var(--color-bad) 50%,transparent)}
+.fk-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.fk-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--cds-gap-lg);align-items:start}
+@media(max-width:820px){.fk-two{grid-template-columns:minmax(0,1fr)}}
+.fk-scale{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.fk-track{position:relative;height:22px}
+.fk-track::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--cds-chart-grid)}
+.fk-range{position:absolute;top:7px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--cds-chart-muted) 60%,transparent)}
+.fk-dot{position:absolute;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--color-bg)}
+.fk-tick{position:absolute;top:0;width:2px;height:22px;margin-left:-1px;background:var(--color-fg)}
+.fk-axis{display:flex;justify-content:space-between;font-size:var(--cds-font-size-caption);color:var(--cds-text-secondary)}
+.fk-val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.fk-pick{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;margin-bottom:var(--cds-gap-md)}
+.fk-pick label{font-weight:var(--cds-font-weight-medium)}
+.fk-pnav{border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:var(--cds-radius);min-width:44px;min-height:40px;font-size:18px;cursor:pointer}
+.fk-phead{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.fk-text{margin:var(--cds-gap-lg) 0 0;max-width:68ch}
+.fk-text li{margin-bottom:4px}
+.fk-key{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.fk-sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.fk-err{color:var(--color-bad)}
+@media print{.fk-pick{display:none}.fk-tab tbody tr{cursor:auto}}
+</style>
+
+<div class="fk">
+  <header id="kopf">
+    <h1 class="fk-title">Führungskompetenz im Seminar</h1>
+    <p class="fk-lead"><b data-draw="best" class="dash-skeleton"></b> führt das Gesamtranking mit Ø <b data-draw="bestavg" class="dash-skeleton"></b> an; <b data-draw="worst" class="dash-skeleton"></b> bildet mit Ø <b data-draw="worstavg" class="dash-skeleton"></b> das Schlusslicht.</p>
+    <p class="fk-note">Beispieldaten: 24 fiktive Personen, bewertet in fünf Kriterien mit Schulnoten von 1 (sehr gut) bis 6 (ungenügend). Gesamtnote = ungewichteter Durchschnitt; bei Gleichstand entscheidet die schwächste Einzelnote.</p>
+  </header>
+
+  <div class="fk-kpis" id="kennzahlen">
+    <div class="fk-card"><div class="fk-kpi-l">Gruppenmittel</div><div class="fk-kpi-v" data-draw="k-mean">—</div><div class="fk-kpi-s">über alle 24 Personen und 5 Kriterien</div></div>
+    <div class="fk-card"><div class="fk-kpi-l">Spannweite Gesamtnote</div><div class="fk-kpi-v" data-draw="k-span">—</div><div class="fk-kpi-s">zwischen Rang 1 und Rang 24</div></div>
+    <div class="fk-card"><div class="fk-kpi-l">Stärkstes Gruppenkriterium</div><div class="fk-kpi-v" data-draw="k-top">—</div><div class="fk-kpi-s" data-draw="k-topv">—</div></div>
+    <div class="fk-card"><div class="fk-kpi-l">Schwächstes Gruppenkriterium</div><div class="fk-kpi-v" data-draw="k-low">—</div><div class="fk-kpi-s" data-draw="k-lowv">—</div></div>
+  </div>
+
+  <section id="ranking">
+    <h2>Gesamtranking von Rang 1 bis 24</h2>
+    <p class="fk-sub">Längerer Balken = bessere Gesamtnote. Zeile anklicken, um die Person unten im Detail zu sehen.</p>
+    <div class="fk-scroll">
+      <table class="fk-tab" data-source="ranking" data-row-key="Person">
+        <thead><tr>
+          <th data-field="Rang">Rang</th>
+          <th class="l" data-field="Person">Person</th>
+          <th class="l fk-barc">Gesamtnote</th>
+          <th data-field="Durchschnitt">Ø</th>
+          <th data-field="Kommunikation">Kommuni­kation</th>
+          <th data-field="Entscheidungsfaehigkeit">Entscheidung</th>
+          <th data-field="Teamfuehrung">Teamführung</th>
+          <th data-field="Konfliktloesung">Konflikt</th>
+          <th data-field="Mitwirkung">Mitwirkung</th>
+        </tr></thead>
+        <tbody data-draw="rank-body"></tbody>
+      </table>
+    </div>
+    <div class="fk-legend"><span><span class="fk-g g1">1</span> sehr gut</span><span><span class="fk-g g2">2</span> gut</span><span><span class="fk-g g3">3</span> befriedigend</span><span><span class="fk-g g4">4</span> ausreichend</span><span><span class="fk-g g5">5</span> mangelhaft</span><span><span class="fk-g g6">6</span> ungenügend</span></div>
+  </section>
+
+  <div class="fk-two">
+    <section id="kriterien" class="fk-card">
+      <h2>Kriterien im Gruppenvergleich</h2>
+      <p class="fk-sub">Gruppenmittel je Kriterium (Punkt) mit Spanne von bester bis schwächster Note.</p>
+      <div class="fk-scale" data-draw="crit" data-source="kriterien" style="min-height:220px"></div>
+      <div class="fk-scale" style="margin-top:6px"><span></span><div class="fk-axis"><span>1 sehr gut</span><span>3,5</span><span>6 ungenügend</span></div><span></span></div>
+    </section>
+
+    <section id="einzelanalyse" class="fk-card">
+      <h2>Einzelanalyse je Führungsperson</h2>
+      <div class="fk-pick">
+        <label for="fk-person">Person</label>
+        <button type="button" class="fk-pnav" id="fk-prev" aria-label="Vorherige Person im Ranking">‹</button>
+        <select class="dash-select" id="fk-person" data-draw="pick" data-source="ranking" aria-label="Person auswählen"></select>
+        <button type="button" class="fk-pnav" id="fk-next" aria-label="Nächste Person im Ranking">›</button>
+      </div>
+      <div class="fk-phead" data-draw="p-head" style="min-height:70px"></div>
+      <div class="fk-scale" data-draw="p-rows" style="min-height:200px"></div>
+      <div class="fk-scale" style="margin-top:6px"><span></span><div class="fk-axis"><span>1 sehr gut</span><span>3,5</span><span>6 ungenügend</span></div><span></span></div>
+      <div class="fk-key"><span><span class="fk-sw" style="background:var(--fk-c0)"></span>Note der Person</span><span><span class="fk-sw" style="background:var(--color-fg);border-radius:0;width:3px"></span>Gruppenmittel</span></div>
+      <div class="fk-text" data-draw="p-text"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+  const K = [
+    ['Kommunikation', 'Kommunikation'],
+    ['Entscheidungsfaehigkeit', 'Entscheidungsfähigkeit'],
+    ['Teamfuehrung', 'Teamführung & Motivation'],
+    ['Konfliktloesung', 'Konfliktlösung'],
+    ['Mitwirkung', 'Mitwirkung im Seminar']
+  ];
+  window.FK = {K, sel: null, de: (x, d = 2) => (+x).toFixed(d).replace('.', ',')};
+
+  dash.calc('ranking', {
+    title: 'Gesamtranking',
+    description: 'Durchschnitt der fünf Noten je Person, aufsteigend sortiert (1 = beste); Gleichstand: kleinere schwächste Einzelnote zuerst, dann Name.',
+    inputs: ['noten'],
+    fn: (noten) => {
+      const keys = ['Kommunikation', 'Entscheidungsfaehigkeit', 'Teamfuehrung', 'Konfliktloesung', 'Mitwirkung'];
+      const rows = noten.map((r) => {
+        const o = {Person: r.Person};
+        keys.forEach((k) => { o[k] = +r[k]; });
+        const v = keys.map((k) => o[k]);
+        o.Durchschnitt = Math.round(v.reduce((a, b) => a + b, 0) / v.length * 100) / 100;
+        o.Schwaechste = Math.max(...v);
+        o.Beste = Math.min(...v);
+        return o;
+      });
+      rows.sort((a, b) => a.Durchschnitt - b.Durchschnitt || a.Schwaechste - b.Schwaechste || a.Person.localeCompare(b.Person));
+      rows.forEach((r, i) => { r.Rang = i + 1; });
+      return rows;
+    }
+  });
+
+  dash.calc('kriterien', {
+    title: 'Kriterien im Gruppenvergleich',
+    description: 'Je Kriterium: Mittelwert über alle Personen, beste und schwächste Note.',
+    inputs: ['noten'],
+    fn: (noten) => {
+      const keys = ['Kommunikation', 'Entscheidungsfaehigkeit', 'Teamfuehrung', 'Konfliktloesung', 'Mitwirkung'];
+      return keys.map((k) => {
+        const v = noten.map((r) => +r[k]);
+        return {Kriterium: k, Mittel: Math.round(v.reduce((a, b) => a + b, 0) / v.length * 100) / 100, Beste: Math.min(...v), Schwaechste: Math.max(...v)};
+      });
+    }
+  });
+
+  dash.calc('gruppe', {
+    title: 'Gruppenkennzahlen',
+    description: 'Mittel aller Noten und Abstand zwischen bester und schwächster Gesamtnote.',
+    inputs: ['noten'],
+    fn: (noten) => {
+      const keys = ['Kommunikation', 'Entscheidungsfaehigkeit', 'Teamfuehrung', 'Konfliktloesung', 'Mitwirkung'];
+      const all = noten.flatMap((r) => keys.map((k) => +r[k]));
+      const avgs = noten.map((r) => keys.reduce((a, k) => a + +r[k], 0) / keys.length);
+      return [{Gruppenmittel: Math.round(all.reduce((a, b) => a + b, 0) / all.length * 100) / 100,
+               Spannweite: Math.round((Math.max(...avgs) - Math.min(...avgs)) * 100) / 100}];
+    }
+  });
+}
+</script>
+
+<script>
+{
+  const {K, de} = window.FK;
+  const lab = (k) => (K.find((x) => x[0] === k) || [k, k])[1];
+  const ok = (d) => d.status === 'ok' && Array.isArray(d.data) && d.data.length > 0;
+  const dash0 = (el, d) => { el.textContent = d.status === 'error' ? 'Fehler' : '—'; };
+  const unsk = (el, d) => { if (d.status !== 'loading') el.classList.remove('dash-skeleton'); };
+  const mark = (el, src, field, where) => { el.dataset.source = src; el.dataset.field = field; if (where) el.dataset.where = where; };
+  const enc = (s) => encodeURIComponent(s);
+  document.querySelectorAll('.fk').forEach((n) => n.style.setProperty('--fk-c0', dash.colors[0]));
+  const pos = (g) => ((g - 1) / 5 * 100) + '%';
+
+  const top = (which, field) => (el) => {
+    const d = dash.data('ranking'); unsk(el, d);
+    if (!ok(d)) return dash0(el, d);
+    const r = which === 'best' ? d.data[0] : d.data[d.data.length - 1];
+    el.textContent = field === 'Person' ? r.Person : de(r.Durchschnitt);
+    mark(el, 'ranking', field, 'Person=' + enc(r.Person));
+  };
+  dash.draw('best', top('best', 'Person'));
+  dash.draw('bestavg', top('best', 'Durchschnitt'));
+  dash.draw('worst', top('worst', 'Person'));
+  dash.draw('worstavg', top('worst', 'Durchschnitt'));
+
+  dash.draw('k-mean', (el) => { const d = dash.data('gruppe'); if (!ok(d)) return dash0(el, d); el.textContent = de(d.data[0].Gruppenmittel); mark(el, 'gruppe', 'Gruppenmittel', null); el.dataset.row = '0'; });
+  dash.draw('k-span', (el) => { const d = dash.data('gruppe'); if (!ok(d)) return dash0(el, d); el.textContent = de(d.data[0].Spannweite) + ' Noten'; mark(el, 'gruppe', 'Spannweite', null); el.dataset.row = '0'; });
+  const crit = (best, val) => (el) => {
+    const d = dash.data('kriterien'); if (!ok(d)) return dash0(el, d);
+    const s = [...d.data].sort((a, b) => a.Mittel - b.Mittel);
+    const r = best ? s[0] : s[s.length - 1];
+    if (val) { el.textContent = 'Gruppenmittel ' + de(r.Mittel); mark(el, 'kriterien', 'Mittel', 'Kriterium=' + enc(r.Kriterium)); }
+    else { el.textContent = lab(r.Kriterium); mark(el, 'kriterien', 'Kriterium', 'Kriterium=' + enc(r.Kriterium)); }
+  };
+  dash.draw('k-top', crit(true, false)); dash.draw('k-topv', crit(true, true));
+  dash.draw('k-low', crit(false, false)); dash.draw('k-lowv', crit(false, true));
+
+  dash.draw('rank-body', (tb) => {
+    const d = dash.data('ranking');
+    tb.replaceChildren();
+    if (!ok(d)) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 9; td.className = 'l' + (d.status === 'error' ? ' fk-err' : ''); td.textContent = d.status === 'error' ? 'Ranking konnte nicht geladen werden.' : 'Lädt …'; return; }
+    d.data.forEach((r) => {
+      const tr = tb.insertRow();
+      tr.dataset.key = enc(r.Person);
+      if (r.Person === window.FK.sel) tr.className = 'sel';
+      const c = (txt, cls) => { const td = tr.insertCell(); td.textContent = txt; if (cls) td.className = cls; return td; };
+      c(String(r.Rang), 'fk-rk'); c(r.Person, 'l');
+      const bc = tr.insertCell(); bc.className = 'l fk-barc';
+      const bar = document.createElement('div'); bar.className = 'fk-bar';
+      bar.style.width = Math.max(2, (6 - r.Durchschnitt) / 5 * 100) + '%'; bar.style.background = dash.colors[0];
+      bc.append(bar);
+      c(de(r.Durchschnitt));
+      K.forEach(([k]) => { const td = tr.insertCell(); const s = document.createElement('span'); s.className = 'fk-g g' + r[k]; s.textContent = r[k]; td.append(s); });
+      tr.onclick = () => { window.FK.sel = r.Person; ['pick', 'p-head', 'p-rows', 'p-text', 'rank-body'].forEach((n) => dash.draw(n)); document.getElementById('einzelanalyse')?.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    });
+  });
+
+  dash.draw('crit', (el) => {
+    const d = dash.data('kriterien'); el.replaceChildren();
+    if (!ok(d)) { const p = document.createElement('span'); p.textContent = d.status === 'error' ? 'Kriterien konnten nicht geladen werden.' : '—'; el.append(p); return; }
+    d.data.forEach((r) => {
+      const w = 'Kriterium=' + enc(r.Kriterium);
+      const l = document.createElement('span'); l.textContent = lab(r.Kriterium);
+      const t = document.createElement('div'); t.className = 'fk-track';
+      t.setAttribute('role', 'img'); t.setAttribute('aria-label', lab(r.Kriterium) + ': Gruppenmittel ' + de(r.Mittel) + ', Spanne ' + r.Beste + ' bis ' + r.Schwaechste);
+      const rg = document.createElement('div'); rg.className = 'fk-range'; rg.style.left = pos(r.Beste); rg.style.width = ((r.Schwaechste - r.Beste) / 5 * 100) + '%';
+      const dt = document.createElement('div'); dt.className = 'fk-dot'; dt.style.left = pos(r.Mittel); dt.style.background = dash.colors[0];
+      t.append(rg, dt);
+      const v = document.createElement('span'); v.className = 'fk-val'; v.textContent = de(r.Mittel); mark(v, 'kriterien', 'Mittel', w);
+      el.append(l, t, v);
+    });
+  });
+
+  const current = () => {
+    const d = dash.data('ranking'); if (!ok(d)) return null;
+    if (!d.data.some((r) => r.Person === window.FK.sel)) window.FK.sel = d.data[0].Person;
+    return {rows: d.data, r: d.data.find((x) => x.Person === window.FK.sel)};
+  };
+  const step = (n) => { const c = current(); if (!c) return; const i = c.rows.indexOf(c.r); const j = (i + n + c.rows.length) % c.rows.length; window.FK.sel = c.rows[j].Person; ['pick', 'p-head', 'p-rows', 'p-text', 'rank-body'].forEach((x) => dash.draw(x)); };
+  document.querySelectorAll('#fk-prev').forEach((b) => b.addEventListener('click', () => step(-1)));
+  document.querySelectorAll('#fk-next').forEach((b) => b.addEventListener('click', () => step(1)));
+
+  dash.draw('pick', (sel) => {
+    const c = current();
+    sel.replaceChildren(...(c ? c.rows.map((r) => new Option('Rang ' + r.Rang + ' · ' + r.Person, r.Person)) : []));
+    if (c) sel.value = c.r.Person;
+    sel.onchange = () => { window.FK.sel = sel.value; ['p-head', 'p-rows', 'p-text', 'rank-body'].forEach((x) => dash.draw(x)); };
+  });
+
+  dash.draw('p-head', (el) => {
+    const c = current(); el.replaceChildren(); if (!c) return;
+    const w = 'Person=' + enc(c.r.Person);
+    const box = (l, v, f) => { const b = document.createElement('div'); const a = document.createElement('div'); a.className = 'fk-kpi-l'; a.textContent = l; const n = document.createElement('div'); n.className = 'fk-kpi-v'; n.textContent = v; if (f) mark(n, 'ranking', f, w); b.append(a, n); return b; };
+    el.append(box('Person', c.r.Person, 'Person'), box('Rang von ' + c.rows.length, String(c.r.Rang), 'Rang'), box('Gesamtnote Ø', de(c.r.Durchschnitt), 'Durchschnitt'));
+  });
+
+  dash.draw('p-rows', (el) => {
+    const c = current(); const kd = dash.data('kriterien'); el.replaceChildren();
+    if (!c || !ok(kd)) { const p = document.createElement('span'); p.textContent = '—'; el.append(p); return; }
+    const w = 'Person=' + enc(c.r.Person);
+    K.forEach(([k, name]) => {
+      const g = c.r[k]; const m = kd.data.find((x) => x.Kriterium === k).Mittel;
+      const l = document.createElement('span'); l.textContent = name;
+      const t = document.createElement('div'); t.className = 'fk-track';
+      t.setAttribute('role', 'img'); t.setAttribute('aria-label', name + ': Note ' + g + ', Gruppenmittel ' + de(m));
+      const tk = document.createElement('div'); tk.className = 'fk-tick'; tk.style.left = pos(m);
+      const dt = document.createElement('div'); dt.className = 'fk-dot'; dt.style.left = pos(g);
+      dt.style.background = g - m <= -0.5 ? 'var(--color-ok)' : g - m >= 0.5 ? 'var(--color-bad)' : dash.colors[0];
+      t.append(tk, dt);
+      const v = document.createElement('span'); v.className = 'fk-val';
+      const s = document.createElement('span'); s.className = 'fk-g g' + g; s.textContent = g; mark(s, 'ranking', k, w);
+      v.append(s); el.append(l, t, v);
+    });
+  });
+
+  dash.draw('p-text', (el) => {
+    const c = current(); const kd = dash.data('kriterien'); el.replaceChildren();
+    if (!c || !ok(kd)) return;
+    const diffs = K.map(([k, name]) => ({k, name, g: c.r[k], d: c.r[k] - kd.data.find((x) => x.Kriterium === k).Mittel}));
+    const best = Math.min(...diffs.map((x) => x.g)), worst = Math.max(...diffs.map((x) => x.g));
+    const strong = diffs.filter((x) => x.g === best).map((x) => x.name);
+    const weak = diffs.filter((x) => x.g === worst).map((x) => x.name);
+    const above = diffs.filter((x) => x.d <= -0.5).map((x) => x.name);
+    const below = diffs.filter((x) => x.d >= 0.5).map((x) => x.name);
+    const n = c.rows.length, rk = c.r.Rang;
+    const band = rk <= Math.ceil(n / 4) ? 'oberes Viertel' : rk <= n / 2 ? 'obere Hälfte' : rk <= n * 3 / 4 ? 'untere Hälfte' : 'unteres Viertel';
+    const ul = document.createElement('ul');
+    const li = (t) => { const x = document.createElement('li'); x.textContent = t; ul.append(x); };
+    li('Einordnung: Rang ' + rk + ' von ' + n + ' (' + band + ').');
+    li('Stärke: ' + strong.join(', ') + ' (Note ' + best + ').');
+    if (worst > best) li('Entwicklungsfeld: ' + weak.join(', ') + ' (Note ' + worst + ').');
+    else li('Gleichmäßiges Profil: alle Kriterien mit Note ' + best + '.');
+    li(above.length ? 'Deutlich besser als die Gruppe (≥ 0,5 Noten): ' + above.join(', ') + '.' : 'In keinem Kriterium deutlich besser als die Gruppe.');
+    li(below.length ? 'Deutlich schwächer als die Gruppe (≥ 0,5 Noten): ' + below.join(', ') + '.' : 'In keinem Kriterium deutlich schwächer als die Gruppe.');
+    el.append(ul);
+  });
+}
+</script>
