@@ -248,15 +248,32 @@ def _direction_table(movie: np.ndarray, peaklist: np.ndarray, time_interval: flo
         nad = np.isnan(direction)
         direction[nad & (slopes < 0)] = 1
         direction[nad & (slopes > 0)] = 0
-    distance = float(n2) - float(n1) * resolution_x   # (sic) operator precedence as in R
+    table = pd.DataFrame({n1: a, n2: b, "delta": delta, "direction": direction,
+                          "slope": slopes, "speed": np.nan, "rsq": rsq})
+    return correct_directions(table, time_interval, resolution_x)
+
+
+def correct_directions(table: pd.DataFrame, time_interval: float, resolution: float) -> pd.DataFrame:
+    """Wave speed (um/s) and the direction of beats without a measurable delay.
+
+    ``table`` is a '_directionmarks.csv' table; its first two column names are the X positions (px).
+    1 = anterograde: the wave runs from right to left, i.e. towards the head (anterior is left);
+    its speed is positive, that of retrograde waves negative.
+
+    Differs on purpose from the R script up to v0.7.5, which computed X2 - X1 * resolution instead of
+    (X2 - X1) * resolution and swapped the two directions when the slope decided. Both are
+    recomputed from the other columns, so tables written by those versions are corrected as well."""
+    table = table.copy()
+    x1, x2 = (float(c) for c in table.columns[:2])
+    delta, slope, rsq = (pd.to_numeric(table[c], errors="coerce").to_numpy(float) for c in ("delta", "slope", "rsq"))
+    direction = pd.to_numeric(table["direction"], errors="coerce").to_numpy(float, copy=True)
     with np.errstate(divide="ignore", invalid="ignore"):
-        speed = distance / (delta * time_interval)
-        neg = (delta == 0) & (slopes < 0) & (rsq > 0.15)
-        pos = (delta == 0) & (slopes > 0) & (rsq > 0.15)
-    direction[pos] = 1
-    direction[neg] = 0
-    return pd.DataFrame({n1: a, n2: b, "delta": delta, "direction": direction,
-                         "slope": slopes, "speed": speed, "rsq": rsq})
+        table["speed"] = (x2 - x1) * resolution / (delta * time_interval)
+        by_slope = (delta == 0) & (rsq > 0.15)
+    direction[by_slope & (slope < 0)] = 1      # slope: position against time
+    direction[by_slope & (slope > 0)] = 0
+    table["direction"] = direction
+    return table
 
 
 def meta_pairs(info: MovieInfo, opts: ImportOptions, shape: tuple, rotation: str) -> list[tuple[str, object]]:

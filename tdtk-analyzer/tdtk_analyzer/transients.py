@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from . import rio
+from .kymograph import correct_directions
 from .rstats import (
     NA, SmoothSpline, baseline_rolling_ball, find_peaks_simple, r_mean_narm, r_median, trapz_unit,
 )
@@ -79,6 +80,9 @@ def _directions(dfile: str | None, res: TraceResult) -> None:
     d = rio.read_r_csv(dfile)
     if d.shape[1] < 6:
         return
+    folder, name = os.path.split(dfile)
+    meta = rio.read_meta_csv(os.path.join(folder, rio.meta_csv_for(name)))
+    d = correct_directions(d, rio.meta_float(meta, "time_interval"), rio.meta_float(meta, "resolution"))
     direction = pd.to_numeric(d["direction"], errors="coerce").to_numpy(float, copy=True)
     speed = pd.to_numeric(d.iloc[:, 5], errors="coerce").to_numpy(float, copy=True)
     speed[np.isinf(speed)] = np.nan

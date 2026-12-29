@@ -1,7 +1,7 @@
 # tdtK Heart Analyzer (standalone)
 
 A standalone desktop app that runs the same analysis as
-`tdtK_Full_Analysis_script_v0.7.5.R`, **without R, RStudio, Fiji/ImageJ, Java or bftools**.
+`tdtK_Full_Analysis_script_v0.7.6.R`, **without R, RStudio, Fiji/ImageJ, Java or bftools**.
 It reads movies from most fluorescence microscopes, not only Hamamatsu `.cxd` (see *Movie formats*).
 It is a Python port with a graphical interface, and it can be packaged as a double-clickable
 app for Windows, macOS and Linux.
@@ -255,6 +255,17 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
   traced, or a missing direction file) is skipped and reported in the log instead.
 - The loops that adapt the peak-window size are capped at 1000 rounds. In R the second loop
   could run forever when the window size reached 0.
+- **Contraction wave: speed and direction (corrected in 1.0.0a3 and in R v0.7.6).** R up to v0.7.5
+  and the app up to 1.0.0a2 contain two mistakes:
+  - The distance was `X2 - X1 * resolution` instead of `(X2 - X1) * resolution`, so
+    `anterograde_speed` and `retrograde_speed` were wrong. Old values can be corrected per movie by
+    multiplying them by `(X2 - X1) * resolution / (X2 - X1 * resolution)`. X1 and X2 are the first two
+    column names of `…_directionmarks.csv`, the resolution is in `…_new_meta_data.csv`.
+  - For beats without a measurable delay whose direction was taken from the slope, anterograde and
+    retrograde were swapped. This changes `anterograde_percent` slightly.
+
+  Step 3 also corrects direction tables written by the older versions, so re-running step 3 is
+  enough. Anterograde means from right to left in the movie: **the head must be on the left**.
 - **Smoothing of single beats.** For 790 of 1584 real beats the app chose a clearly different
   smoothing parameter (`spar`) than R. Close to a perfect fit, rounding errors in R's `smooth.spline`
   can make an almost unsmoothed curve look best. Checked with 60-digit arithmetic, the app's
@@ -265,7 +276,6 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
 - Genotype groups are sorted case-insensitively, which approximates R's locale sorting. This
   only affects the row order.
 - **R quirks that are kept on purpose, so the numbers stay comparable:**
-  - The direction speed uses `Xpos2 - Xpos1 * resolution`, R's operator precedence.
   - The magnification-2 calibration "fix" has no effect.
   - `final_all_data_per_fly_anterior/posterior.csv` contain `anterograde_speed.x/.y`, where the
     main table has `stocks`.
@@ -273,7 +283,7 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
 ## How to compare with the R script
 
 1. Copy a few `.cxd` movies into two separate folders.
-2. Run R v0.7.5 on one copy and this app on the other, with the same `mappings` file.
+2. Run R v0.7.6 on one copy and this app on the other, with the same `mappings` file.
 3. Compare `Quality_control.csv` (were the same traces classified the same way?), then
    `final_all_data.csv` and `master_table.csv`.
 
