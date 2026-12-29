@@ -8,7 +8,7 @@ for every fly, summarised per genotype.
 It runs on Windows, macOS and Linux and needs nothing else installed: no R, Fiji/ImageJ, Java
 or Bio-Formats tools.
 
-[![DOI](https://zenodo.org/badge/192813672.svg)](https://zenodo.org/badge/latestdoi/192813672)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4749934.svg)](https://doi.org/10.5281/zenodo.4749934)
 
 > **Status: 1.0.0 alpha.** Compared with the original R pipeline on 33 real `.cxd` recordings
 > ([details](tdtk-analyzer/README.md#comparison-with-r-on-real-recordings)); please check a few of

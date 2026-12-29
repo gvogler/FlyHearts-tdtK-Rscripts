@@ -1,7 +1,7 @@
 # FlyHearts tdtK R scripts (original pipeline)
 The original R pipeline (`tdtK_Full_Analysis_script_v0.7.x.R`). For the standalone app, see [README.md](README.md).
 
-[![DOI](https://zenodo.org/badge/192813672.svg)](https://zenodo.org/badge/latestdoi/192813672)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4749934.svg)](https://doi.org/10.5281/zenodo.4749934)
 
 ## Installation
 
