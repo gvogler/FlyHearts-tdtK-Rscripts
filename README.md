@@ -10,8 +10,9 @@ or Bio-Formats tools.
 
 [![DOI](https://zenodo.org/badge/192813672.svg)](https://zenodo.org/badge/latestdoi/192813672)
 
-> **Status: 1.0.0 alpha.** Validated on synthetic movies and against reference values; please
-> check a few of your own recordings before analysing a whole experiment.
+> **Status: 1.0.0 alpha.** Compared with the original R pipeline on 33 real `.cxd` recordings
+> ([details](tdtk-analyzer/README.md#comparison-with-r-on-real-recordings)); please check a few of
+> your own recordings before analysing a whole experiment.
 
 ![Analysis tab](tdtk-analyzer/docs/screenshot-analysis.png)
 

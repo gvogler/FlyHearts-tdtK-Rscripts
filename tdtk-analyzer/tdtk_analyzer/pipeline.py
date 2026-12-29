@@ -216,6 +216,11 @@ class Pipeline:
                 shutil.copy2(f, dst)
 
         names = rio.list_files(tiffs_dir, r"\.tiff$")
+        old = [n for n in names if any(rio.is_8bit_tiff(os.path.join(d, n)) for d in (tiffs_dir, balled))]
+        if old:
+            self.log(f"  WARNING: {len(old)} of {len(names)} kymographs are 8-bit files from an older app version. "
+                     "Results from them differ slightly from the R script. To redo them, delete the "
+                     "'..._peak_...tiff' files next to the movies and use a new output folder.")
         todo = [n for n in names if not os.path.exists(os.path.join(balled, n))]
         self.log(f"Background subtraction (rolling ball {self.s.rolling_ball_radius:g} px) on {len(todo)} kymographs")
         tasks = [(subtract_background_file, (os.path.join(tiffs_dir, n), os.path.join(balled, n),

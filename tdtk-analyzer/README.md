@@ -6,10 +6,14 @@ It reads movies from most fluorescence microscopes, not only Hamamatsu `.cxd` (s
 It is a Python port with a graphical interface, and it can be packaged as a double-clickable
 app for Windows, macOS and Linux.
 
-> **Status: 1.0.0 alpha.** The port has been validated component by component (see
-> *Validation*) and end-to-end on synthetic movies. It has **not yet been compared against
-> R results on real `.cxd` recordings**. Please do that before using it for real data (see
-> *How to compare with the R script*).
+> **Status: 1.0.0 alpha.** Compared with stored R results on 33 real `.cxd` recordings
+> (101 kymographs): kymographs, background subtraction, wall traces and quality classes are
+> identical, and diameters, fractional shortening, heart rate and velocities agree (see
+> *Comparison with R on real recordings*). Other microscope formats have not been compared with R.
+>
+> **Versions before 1.0.0a2 wrote 8-bit kymographs** and gave slightly different results from R.
+> To redo such an analysis, delete the `..._peak_...tiff` files next to the movies and use a new
+> output folder. The app warns when it finds 8-bit kymographs.
 
 ![Analysis tab](docs/screenshot-analysis.png)
 
@@ -30,7 +34,7 @@ simply be started again.
 
 | Microscope software / format | Extensions | Frame interval | Pixel size | Tested here with |
 |---|---|---|---|---|
-| Hamamatsu HCImage / SimplePCI | `.cxd` | ✓ | ✓ | generated CXD files |
+| Hamamatsu HCImage / SimplePCI | `.cxd` | ✓ | ✓ | 33 real recordings, generated CXD files |
 | OME-TIFF (Bio-Formats, Micro-Manager, ZEN/NIS/LAS exports) | `.ome.tif(f)` | ✓ | ✓ | files written by tifffile |
 | ImageJ / Fiji TIFF (hyperstacks) | `.tif`, `.tiff` | ✓ (`finterval`) | ✓ (calibration) | files written by tifffile |
 | Micro-Manager TIFF | `.tif` | ✓ | ✓ | – |
@@ -237,10 +241,10 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
 
 | R / external tool | Replacement | Validation |
 |---|---|---|
-| bftools `showinf`, RBioFormats `read.image` (CXD) | `cxd.py`: reads the OLE2 file directly, following Bio-Formats' `PCIReader` (frame order, padded rows, timestamps, calibration) | Round-trip test with generated CXD files |
+| bftools `showinf`, RBioFormats `read.image` (CXD) | `cxd.py`: reads the OLE2 file directly, following Bio-Formats' `PCIReader` (frame order, padded rows, timestamps, calibration) | Kymographs pixel-identical to R on 33 real recordings; round-trip test with generated CXD files |
 | (other microscope formats) | `movies/`: one reader per format (tifffile, nd2, readlif, pylibCZIrw, oiffile, PyAV), optional Bio-Formats fallback | Tests with OME-TIFF, ImageJ, plain TIFF, CZI and MP4 files, and a full analysis on a folder of mixed formats |
-| Fiji macro `Subtract Background… rolling=50` | `background.py`: port of ImageJ's `BackgroundSubtracter` (3×3 smoothing, shrink ×4, ball, bilinear enlarge) | Equal to a line-by-line port of ImageJ's Java loops (tests) |
-| `stats::smooth.spline` (GCV) | `rstats.SmoothSpline`: R's knot rule, R's penalty matrix (including sgram's `.3330` constant) and R's Brent search for `spar` | Matches real R: `spar` to 1e-8, predictions to about 1e-12 (tests, reference data in `tests/data`) |
+| Fiji macro `Subtract Background… rolling=50` | `background.py`: port of ImageJ's `BackgroundSubtracter` (3×3 smoothing, shrink ×4, ball, bilinear enlarge) | Pixel-identical to Fiji on 101 real kymographs; equal to a line-by-line port of ImageJ's Java loops (tests) |
+| `stats::smooth.spline` (GCV) | `rstats.SmoothSpline`: R's knot rule, R's penalty matrix (including sgram's `.3330` constant) and R's Brent search for `spar` | Matches R on the test curves (`spar` to 1e-6, predictions to 1e-8; reference data in `tests/data`). On real beats R can choose a different `spar`, see *Differences from the R script* |
 | `baseline::rollingBall(wm=20, ws=20)` | line-by-line port | Matches real R to 1e-15 |
 | `EBImage::gblur`, `writeImage`, zoo, pracma, `lm`, `quantile`, `mad`, … | NumPy/SciPy equivalents with R's definitions | Unit tests against values produced by R |
 
@@ -251,6 +255,13 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
   traced, or a missing direction file) is skipped and reported in the log instead.
 - The loops that adapt the peak-window size are capped at 1000 rounds. In R the second loop
   could run forever when the window size reached 0.
+- **Smoothing of single beats.** For 790 of 1584 real beats the app chose a clearly different
+  smoothing parameter (`spar`) than R. Close to a perfect fit, rounding errors in R's `smooth.spline`
+  can make an almost unsmoothed curve look best. Checked with 60-digit arithmetic, the app's
+  choice had the lower GCV score for 514 of these beats and tied with R's for the other 276.
+  Only the beat timings (`peaked`, `tt10p` … `tt10r`, `relaxtime`, `MAD_tt10r`) are affected, by
+  at most 1.5 ms in the medians per kymograph.
+- An unknown recording date is left empty; R wrote 1970-01-01.
 - Genotype groups are sorted case-insensitively, which approximates R's locale sorting. This
   only affects the row order.
 - **R quirks that are kept on purpose, so the numbers stay comparable:**
@@ -266,8 +277,32 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
 3. Compare `Quality_control.csv` (were the same traces classified the same way?), then
    `final_all_data.csv` and `master_table.csv`.
 
-Small differences in the last digits are expected: TIFF/JPEG encoding, and float32 against
-float64 in the background subtraction. Please report anything larger.
+Expect small differences in the beat timings (see *Differences from the R script*). Please report
+anything larger.
+
+Quality control compares each trace with the other traces of the run, so a trace's class depends
+on which movies are analysed together. Neither R nor the app removes earlier copies from
+*excellent traces*: when movies are added to an existing output folder, traces accepted in an
+earlier run stay in the analysis. For a clean comparison, analyse all movies in one run with a
+new output folder.
+
+### Comparison with R on real recordings
+
+Two sets of recordings, analysed with R in 2023 and 2024 and with app version 1.0.0a2 from the raw
+`.cxd` files:
+
+| | Set A | Set B |
+|---|---|---|
+| Movies / kymographs | 9 / 38 | 24 / 63 |
+| Kymographs identical to R (every pixel) | 38 | 63 |
+| Background-subtracted images identical to Fiji (every pixel) | 38 | 63 |
+| Wall traces identical (every time point) | 38 | 63 |
+| Same quality class | 38 | 63 |
+| Kymographs analysed, R / app | 17 / 17 | 39 / 36 |
+| Largest difference in a per-kymograph beat timing | 0.8 ms | 1.5 ms |
+
+The 3 additional kymographs of set B in R were left over from earlier R runs with fewer movies; R's
+own final quality control does not class them as excellent.
 
 ## Code overview
 

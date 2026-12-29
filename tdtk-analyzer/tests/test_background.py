@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from tdtk_analyzer.background import RollingBall, _roll_ball, subtract_background_8bit
+from tdtk_analyzer.background import RollingBall, _roll_ball, subtract_background
 
 
 def java_roll_ball(pixels: np.ndarray, ball: RollingBall) -> np.ndarray:
@@ -53,7 +53,7 @@ def test_ball_geometry_radius_50():
 def test_subtract_background_keeps_bright_band():
     img = np.full((40, 300), 30, np.uint8)
     img[15:25, :] = 200
-    out = subtract_background_8bit(img, 50)
+    out = subtract_background(img, 50)
     assert out.dtype == np.uint8
     assert out[20].mean() > 120 and out[2].mean() < 10
 
@@ -103,3 +103,35 @@ def test_radius_50_path_matches_imagej():
     sm = _filter3_mean(img)
     expected = java_enlarge(java_roll_ball(java_shrink(sm, 4), ball), img.shape, 4)
     np.testing.assert_allclose(rolling_ball_background(img, 50), expected, rtol=0, atol=1e-3)
+
+
+def test_subtract_background_16bit_matches_imagej():
+    from tdtk_analyzer.background import _filter3_mean
+
+    rng = np.random.default_rng(3)
+    img = (rng.random((40, 90)) * 12000 + 3000).astype(np.uint16)
+    img[14:26, :] += 40000
+    bg = java_enlarge(java_roll_ball(java_shrink(_filter3_mean(img), 4), RollingBall(50)), img.shape, 4)
+    expected = np.clip(img.astype(np.float32) - bg + np.float32(0.5), 0, 65535).astype(np.uint16)
+    out = subtract_background(img, 50)
+    assert out.dtype == np.uint16
+    np.testing.assert_allclose(out.astype(int), expected.astype(int), rtol=0, atol=1)
+
+
+def test_kymographs_are_16bit_and_truncated_like_r(tmp_path):
+    import tifffile
+
+    from tdtk_analyzer import rio
+    from tdtk_analyzer.tracing import subtract_background_file
+
+    f = str(tmp_path / "k.tiff")
+    rio.write_tiff16(np.array([[0.0, 0.5, 0.99999, 1.0, 1.5, np.nan]]), f)
+    assert tifffile.imread(f).dtype == np.uint16
+    assert tifffile.imread(f).tolist() == [[0, 32767, 65534, 65535, 65535, 0]]
+    assert not rio.is_8bit_tiff(f)
+
+    old, new = str(tmp_path / "old.tiff"), str(tmp_path / "new.tiff")      # 8-bit file of an older version
+    tifffile.imwrite(old, np.random.default_rng(4).integers(0, 255, (40, 90), dtype=np.uint8))
+    assert rio.is_8bit_tiff(old)
+    assert subtract_background_file(old, new).status == "done"
+    assert tifffile.imread(new).dtype == np.uint16

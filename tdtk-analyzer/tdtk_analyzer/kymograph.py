@@ -333,12 +333,12 @@ def process_movie(info: MovieInfo, opts: ImportOptions | None = None,
 
         q = x.copy()
         q[peaklist - 1, :] = 1
-        rio.write_tiff8(q.T, os.path.join(folder, rio.movie_prefix(name) + "_SD and peaklines.tiff"))
+        rio.write_tiff16(q.T, os.path.join(folder, rio.movie_prefix(name) + "_SD and peaklines.tiff"))
         peaklist = pd.unique(peaklist)
         rng = vmax - vmin
         for i, p in enumerate(peaklist, start=1):
             kymo = (movie[:, :, p - 1].astype(np.float64) - vmin) / rng   # [T, Y]
-            rio.write_tiff8(kymo.T, f"{base}_peak_{i}_at Xpos_{int(p)}.tiff")
+            rio.write_tiff16(kymo.T, f"{base}_peak_{i}_at Xpos_{int(p)}.tiff")
 
         if os.path.exists(base + "_directionmarks.csv"):
             return StepResult(label, "done", f"{len(peaklist)} kymographs")

@@ -18,7 +18,7 @@ import pandas as pd
 from scipy import ndimage
 
 from . import rio
-from .background import subtract_background_8bit
+from .background import subtract_background
 from .kymograph import StepResult
 from .rstats import NA, quantile7, r_cor, r_sd, r_median_narm, rollmean, trapz_unit_cols
 
@@ -34,10 +34,10 @@ def subtract_background_file(src: str, dst: str, radius: float = 50.0) -> StepRe
         if img.ndim != 2:
             shutil.copyfile(src, dst)
             return StepResult(name, "skipped", "not a grey image; copied unchanged")
-        if img.dtype != np.uint8:
-            # the kymographs are written as 8-bit; scale anything else to 8-bit first
-            img = np.clip(img.astype(float) / np.iinfo(img.dtype).max * 255 + 0.5, 0, 255).astype(np.uint8)
-        tifffile.imwrite(dst, subtract_background_8bit(img, radius), photometric="minisblack")
+        if img.dtype == np.uint8:
+            # written by an older app version; the ball needs 16-bit grey levels as in R
+            img = img.astype(np.uint16) * 257
+        tifffile.imwrite(dst, subtract_background(img, radius), photometric="minisblack")
         return StepResult(name, "done")
     except Exception as e:
         return StepResult(name, "error", f"{type(e).__name__}: {e}")

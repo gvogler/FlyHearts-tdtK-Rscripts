@@ -2,7 +2,7 @@
 
 * CSV files like ``write.csv``/``write.table(sep = ",")``: quoted header and
   strings, ``NA`` for missing values, up to 15 significant digits.
-* 8-bit TIFFs like ``EBImage::writeImage`` (values in [0, 1], clipped).
+* 16-bit TIFFs like ``EBImage::writeImage`` (values in [0, 1], clipped).
 * R matrices are indexed [x, y]; image files are [row, col] = [y, x], so a
   matrix written by EBImage corresponds to ``m.T`` here.
 """
@@ -66,12 +66,25 @@ def read_r_csv(path: str) -> pd.DataFrame:
     return pd.read_csv(path, na_values=["NA", "NaN", "Inf", "-Inf"], keep_default_na=True)
 
 
-def write_tiff8(values: np.ndarray, path: str) -> None:
-    """EBImage::writeImage(x, file) for a grey image; ``values`` is [row, col]."""
+def write_tiff16(values: np.ndarray, path: str) -> None:
+    """EBImage::writeImage(x, file) for a grey image; ``values`` is [row, col].
+
+    Like R, values in [0, 1] are written as 16-bit and truncated, not rounded."""
     import tifffile
 
     v = np.clip(np.nan_to_num(np.asarray(values, dtype=float), nan=0.0), 0.0, 1.0)
-    tifffile.imwrite(path, np.floor(v * 255.0 + 0.5).astype(np.uint8), photometric="minisblack")
+    tifffile.imwrite(path, np.floor(v * 65535.0).astype(np.uint16), photometric="minisblack")
+
+
+def is_8bit_tiff(path: str) -> bool:
+    """True for 8-bit images, e.g. kymographs written by app versions before 1.0.0a2 (header only)."""
+    import tifffile
+
+    try:
+        with tifffile.TiffFile(path) as t:
+            return t.pages[0].dtype == np.uint8
+    except Exception:
+        return False
 
 
 def read_tiff_gray(path: str) -> np.ndarray | None:

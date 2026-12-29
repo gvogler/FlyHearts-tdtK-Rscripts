@@ -1,7 +1,7 @@
 """ImageJ "Process > Subtract Background..." (rolling ball), replacing the Fiji macro.
 
 The Fiji macro ran ``run("Subtract Background...", "rolling=50")`` on every
-8-bit kymograph. In macro mode that means: rolling ball (not paraboloid),
+16-bit kymograph. In macro mode that means: rolling ball (not paraboloid),
 dark background, 3x3 mean pre-smoothing, subtract. This is a port of
 ij/plugin/filter/BackgroundSubtracter.java for exactly that case; the
 ball-rolling itself is a grey-scale opening with the ball as a non-flat
@@ -109,8 +109,13 @@ def rolling_ball_background(img: np.ndarray, radius: float = 50.0, presmooth: bo
     return bg
 
 
-def subtract_background_8bit(img: np.ndarray, radius: float = 50.0) -> np.ndarray:
-    """Subtract Background (rolling=radius) on an 8-bit image, returns uint8."""
+def subtract_background(img: np.ndarray, radius: float = 50.0) -> np.ndarray:
+    """Subtract Background (rolling=radius) on an 8- or 16-bit image, returns the same type.
+
+    The ball's height is in grey levels, so the result depends on the bit depth: only 16-bit
+    kymographs give the same background as the R script."""
+    if img.dtype not in (np.uint8, np.uint16):
+        raise ValueError(f"8- or 16-bit image expected, not {img.dtype}")
     bg = rolling_ball_background(img, radius)
     value = img.astype(np.float32) - bg + np.float32(0.5)
-    return np.clip(value, 0, 255).astype(np.uint8)
+    return np.clip(value, 0, np.iinfo(img.dtype).max).astype(img.dtype)
