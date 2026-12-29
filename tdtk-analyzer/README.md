@@ -102,8 +102,9 @@ modification date, the video playback rate, a default setting, or *entered by yo
 | Time taken from a Z/image axis; lossy video | amber |
 | Date only from the file's modification time | information |
 
-When the time stamps show dropped frames, the typical (median) interval is used and a warning
-is shown, because the analysis assumes evenly spaced frames.
+The analysis assumes evenly spaced frames, so a warning is shown when the time stamps have gaps.
+For `.cxd` files the mean interval is used, as in the R script: gaps then make all times too long,
+by up to 16 % in the recordings tested. For OME-TIFF files the typical (median) interval is used.
 
 ### Correcting metadata
 
@@ -271,8 +272,9 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
   enough. Anterograde means from right to left in the movie: **the head must be on the left**.
 - **Smoothing of single beats.** For 790 of 1584 real beats the app chose a clearly different
   smoothing parameter (`spar`) than R. Close to a perfect fit, rounding errors in R's `smooth.spline`
-  can make an almost unsmoothed curve look best. Checked with 60-digit arithmetic, the app's
-  choice had the lower GCV score for 514 of these beats and tied with R's for the other 276.
+  can make an almost unsmoothed curve look best. Checked with high-precision arithmetic, the app's
+  choice had the lower GCV score for 370 of these beats and tied with R's for the other 420
+  (relative difference below 0.0001 %).
   Only the beat timings (`peaked`, `tt10p` … `tt10r`, `relaxtime`, `MAD_tt10r`) are affected, by
   at most 1.5 ms in the medians per kymograph.
 - An unknown recording date is left empty; R wrote 1970-01-01.
@@ -301,7 +303,7 @@ new output folder.
 
 ### Comparison with R on real recordings
 
-Two sets of recordings, analysed with R in 2023 and 2024 and with app version 1.0.0a2 from the raw
+Two sets of recordings, analysed with R between 2022 and 2024 and with app version 1.0.0a2 from the raw
 `.cxd` files:
 
 | | Set A | Set B |
