@@ -256,13 +256,16 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
 - The loops that adapt the peak-window size are capped at 1000 rounds. In R the second loop
   could run forever when the window size reached 0.
 - **Contraction wave: speed and direction (corrected in 1.0.0a3 and in R v0.7.6).** R up to v0.7.5
-  and the app up to 1.0.0a2 contain two mistakes:
+  and the app up to 1.0.0a2 contain three mistakes:
   - The distance was `X2 - X1 * resolution` instead of `(X2 - X1) * resolution`, so
     `anterograde_speed` and `retrograde_speed` were wrong. Old values can be corrected per movie by
     multiplying them by `(X2 - X1) * resolution / (X2 - X1 * resolution)`. X1 and X2 are the first two
     column names of `…_directionmarks.csv`, the resolution is in `…_new_meta_data.csv`.
   - For beats without a measurable delay whose direction was taken from the slope, anterograde and
-    retrograde were swapped. This changes `anterograde_percent` slightly.
+    retrograde were swapped.
+  - Beats without a measurable delay and without a clear slope (adjusted R² ≤ 0.15) counted as
+    retrograde. Their direction is now unknown (`NA`), and they are left out of
+    `anterograde_percent`.
 
   Step 3 also corrects direction tables written by the older versions, so re-running step 3 is
   enough. Anterograde means from right to left in the movie: **the head must be on the left**.

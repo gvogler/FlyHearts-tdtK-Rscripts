@@ -2,7 +2,9 @@
 ## Run the entire script from within R or Rstudio
 ## v0.7.6 - corrects the speed and direction of the contraction wave:
 ##   - speed: the distance is now (X2 - X1) * resolution (was X2 - X1 * resolution)
-##   - direction: beats without a delay whose direction comes from the slope were swapped
+##   - direction: beats without a delay whose direction comes from the slope were swapped;
+##     beats without a delay and without a clear slope are now unknown (NA, was retrograde)
+##     and do not count in anterograde_percent
 ##   Direction tables written by older versions are corrected when they are read (Script No.4).
 ##   The head must be on the left: anterograde = wave from right to left.
 ## v0.7.5 - speed optimizations of v0.7.4 (same outputs; see git history for details)
@@ -815,7 +817,8 @@ timing_report <- function(file = "timing_v0.7.6.csv") {
         check_these_negative_slopes <- which(all_coordinates$delta == 0 & all_coordinates$slope < 0 & all_coordinates$rsq > 0.15)
         check_these_positive_slopes <- which(all_coordinates$delta == 0 & all_coordinates$slope > 0 & all_coordinates$rsq > 0.15)
         
-        # v0.7.6: the two values were swapped
+        # v0.7.6: the two values were swapped; without a clear slope the direction is unknown (NA)
+        all_coordinates$direction[which(all_coordinates$delta == 0)] <- NA
         all_coordinates$direction[check_these_positive_slopes] <- 0
         all_coordinates$direction[check_these_negative_slopes] <- 1
         
@@ -849,7 +852,8 @@ timing_report <- function(file = "timing_v0.7.6.csv") {
         check_these_negative_slopes <- which(all_coordinates$delta == 0 & all_coordinates$slope < 0 & all_coordinates$rsq > 0.15)
         check_these_positive_slopes <- which(all_coordinates$delta == 0 & all_coordinates$slope > 0 & all_coordinates$rsq > 0.15)
         
-        # v0.7.6: the two values were swapped
+        # v0.7.6: the two values were swapped; without a clear slope the direction is unknown (NA)
+        all_coordinates$direction[which(all_coordinates$delta == 0)] <- NA
         all_coordinates$direction[check_these_positive_slopes] <- 0
         all_coordinates$direction[check_these_negative_slopes] <- 1
         
@@ -1461,6 +1465,7 @@ timing_report <- function(file = "timing_v0.7.6.csv") {
   correct_directions <- function(d, time_interval, resolution){
     xpos <- as.numeric(sub("^X", "", names(d)[1:2]))
     d$speed <- (xpos[2] - xpos[1]) * resolution / (d$delta * time_interval)
+    d$direction[which(d$delta == 0)] <- NA # unknown unless the slope is clear
     by_slope <- which(d$delta == 0 & d$rsq > 0.15)
     d$direction[by_slope[d$slope[by_slope] < 0]] <- 1 # anterograde
     d$direction[by_slope[d$slope[by_slope] > 0]] <- 0 # retrograde

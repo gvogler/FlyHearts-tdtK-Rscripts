@@ -261,7 +261,8 @@ def correct_directions(table: pd.DataFrame, time_interval: float, resolution: fl
     its speed is positive, that of retrograde waves negative.
 
     Differs on purpose from the R script up to v0.7.5, which computed X2 - X1 * resolution instead of
-    (X2 - X1) * resolution and swapped the two directions when the slope decided. Both are
+    (X2 - X1) * resolution, swapped the two directions when the slope decided, and counted beats
+    without a delay and without a clear slope as retrograde (now unknown, NaN). All of this is
     recomputed from the other columns, so tables written by those versions are corrected as well."""
     table = table.copy()
     x1, x2 = (float(c) for c in table.columns[:2])
@@ -270,6 +271,7 @@ def correct_directions(table: pd.DataFrame, time_interval: float, resolution: fl
     with np.errstate(divide="ignore", invalid="ignore"):
         table["speed"] = (x2 - x1) * resolution / (delta * time_interval)
         by_slope = (delta == 0) & (rsq > 0.15)
+    direction[delta == 0] = np.nan             # unknown unless the slope is clear
     direction[by_slope & (slope < 0)] = 1      # slope: position against time
     direction[by_slope & (slope > 0)] = 0
     table["direction"] = direction

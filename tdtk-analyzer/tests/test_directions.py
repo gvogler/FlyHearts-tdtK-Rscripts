@@ -29,8 +29,8 @@ OLD = pd.DataFrame({"42": [34, 50, 60, 70, 80.0], "632": [41, 50, 60, 70, np.nan
 def test_old_tables_are_corrected():
     new = correct_directions(OLD, 0.00349766667683919, 0.52)
     assert new["speed"][0] == pytest.approx(-(632 - 42) * 0.52 / (7 * 0.00349766667683919))
-    assert new["direction"].tolist()[:4] == [0, 1, 0, 0]       # slope decides only for a clear slope
-    assert np.isnan(new["direction"][4])
+    assert new["direction"].tolist()[:3] == [0, 1, 0]
+    assert new["direction"][3:].isna().all()                   # no delay and no clear slope: unknown
     pd.testing.assert_frame_equal(correct_directions(new, 0.00349766667683919, 0.52), new)
 
 
@@ -42,4 +42,4 @@ def test_step3_corrects_old_tables(tmp_path):
     res = TraceResult(csv="x")
     _directions(str(f), res)
     assert res.speed_retrograde == pytest.approx(-12530.75, abs=0.1)
-    assert res.anterior_beat_percent == 0.25
+    assert res.anterior_beat_percent == pytest.approx(1 / 3)   # unknown beats do not count
