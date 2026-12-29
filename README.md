@@ -64,7 +64,7 @@ or Bio-Formats tools.
 
 ### Option 2: install with Python
 
-Needs Python 3.9 or newer (tested with 3.9 to 3.13; 3.11 or 3.12 recommended).
+Needs Python 3.10 or newer (tested with 3.10 to 3.13; 3.11 or 3.12 recommended).
 
 ```bash
 git clone https://github.com/gvogler/FlyHearts-tdtK-Rscripts.git

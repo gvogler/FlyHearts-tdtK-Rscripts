@@ -205,7 +205,7 @@ Every run appends to `tdtk_analyzer_log.txt` and writes `timing.csv` into the ou
 ## Installing
 
 See [Installation](../README.md#installation) in the main README: download the ready-made app
-from the GitHub Actions artifacts (no Python needed), install with `pip install .` (Python 3.9
+from the GitHub Actions artifacts (no Python needed), install with `pip install .` (Python 3.10
 or newer), or build the app with PyInstaller (`pip install -e ".[dev]"`, then
 `cd packaging && pyinstaller tdtk-analyzer.spec --noconfirm`).
 
