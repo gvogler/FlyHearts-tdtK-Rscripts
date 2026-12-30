@@ -270,7 +270,7 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
 
   Step 3 also corrects direction tables written by the older versions, so re-running step 3 is
   enough. Anterograde means from right to left in the movie: **the head must be on the left**.
-- **Two corrections after the first 1.0.0a3 builds (30 December 2026).** The app now agrees with R here:
+- **Two corrections in 1.0.0a4.** The app now agrees with R here:
   - For contraction waves that take only a few frames, `slope` and `rsq` in `…_directionmarks.csv`
     were placeholders. In 222 recordings this changed `anterograde_percent` for 5, by at most
     2 percentage points. To correct old results, delete the `…_directionmarks.csv` files beside the
