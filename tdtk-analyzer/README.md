@@ -270,6 +270,13 @@ The R script also saved intermediate `.Rdata` files. Instead, the app writes:
 
   Step 3 also corrects direction tables written by the older versions, so re-running step 3 is
   enough. Anterograde means from right to left in the movie: **the head must be on the left**.
+- **Two corrections after the first 1.0.0a3 builds (30 December 2026).** The app now agrees with R here:
+  - For contraction waves that take only a few frames, `slope` and `rsq` in `…_directionmarks.csv`
+    were placeholders. In 222 recordings this changed `anterograde_percent` for 5, by at most
+    2 percentage points. To correct old results, delete the `…_directionmarks.csv` files beside the
+    movies and run all steps with a new output folder; step 3 alone is not enough.
+  - Rounding in the baseline correction moved the peak or the end of single beats. This changed
+    beat readouts such as heart rate for 10 of 290 kymographs, heart rate by at most 2 %. Repeat step 3.
 - **Smoothing of single beats.** For 790 of 1584 real beats the app chose a clearly different
   smoothing parameter (`spar`) than R. Close to a perfect fit, rounding errors in R's `smooth.spline`
   can make an almost unsmoothed curve look best. Checked with high-precision arithmetic, the app's

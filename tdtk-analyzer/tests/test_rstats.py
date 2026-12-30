@@ -20,6 +20,14 @@ def test_baseline_rolling_ball_matches_r(case):
     np.testing.assert_allclose(b, case["b"], rtol=0, atol=1e-12)
 
 
+def test_baseline_rolling_ball_rounds_like_r():
+    """Exactly equal: on a plateau the last digit decides which frame is the peak or the end of a beat."""
+    with open(os.path.join(os.path.dirname(__file__), "data", "r_rolling_ball_plateau.json")) as f:
+        ref = json.load(f)
+    b = baseline_rolling_ball(np.array(ref["d"]) * 0.63, 20, 20)
+    np.testing.assert_array_equal(b, ref["b"])
+
+
 @pytest.mark.parametrize("case", REF[3:10])
 def test_smooth_spline_matches_r(case):
     s = SmoothSpline(case["t"], case["y"])
@@ -35,6 +43,12 @@ def test_lm_matches_r():
         (REF[10]["slope"], REF[10]["adj"]))
     slope, adj = lm_slope_adjr2([4, 4, 4], [1, 2, 3])        # aliased slope -> SE of intercept
     assert slope == pytest.approx(REF[11]["slope"]) and adj == 0
+
+
+def test_lm_late_frames_with_little_spread():
+    """A fast wave late in the movie (1 frame of difference around frame 3205) still has a slope in R."""
+    x = [3206, 3206, 3205, 3206, 3205, 3205, 3206, 3205, 3205, 3205, np.nan, 3205]
+    assert lm_slope_adjr2(x, range(1, 13)) == pytest.approx((-4.0714285714284939, 0.27664399093011238), rel=1e-9)
 
 
 def test_basic_r_semantics():

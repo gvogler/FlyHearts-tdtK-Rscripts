@@ -212,8 +212,9 @@ def lm_slope_adjr2(x, y):
     xm, ym = x.mean(), y.mean()
     sxx = float(np.sum((x - xm) ** 2))
     tss = float(np.sum((y - ym) ** 2))
-    # aliased slope (all x equal or single point): intercept-only model
-    if n == 1 or sxx <= 1e-7 * max(1.0, float(np.sum(x ** 2))):
+    # aliased slope (all x equal or single point): intercept-only model. R's QR compares norms
+    # with tol = 1e-7, so the sums of squares have to be compared with tol ** 2.
+    if n == 1 or sxx <= 1e-14 * float(np.sum(x ** 2)):
         if n < 2:
             return NA, NA
         se_int = math.sqrt(tss / (n - 1)) / math.sqrt(n)
@@ -229,6 +230,12 @@ def lm_slope_adjr2(x, y):
 
 
 # --------------------------------------------------------------------------- baseline::rollingBall
+
+def _sum_in_order(a) -> float:
+    """Sum from left to right like the R code. np.sum adds in another order; the rounding differs, and
+    on a plateau of the trace that decides which frame counts as the peak or the end of a beat."""
+    return float(np.cumsum(a)[-1]) if len(a) else 0.0
+
 
 def baseline_rolling_ball(y, wm: int, ws: int) -> np.ndarray:
     """baseline:::baseline.rollingBall for one spectrum; returns the baseline.
@@ -290,13 +297,13 @@ def baseline_rolling_ball(y, wm: int, ws: int) -> np.ndarray:
 
     # Smooth
     u1 = math.ceil(ws / 2)
-    v = float(np.sum(T2[:u1]))
+    v = _sum_in_order(T2[:u1])
     for i in range(1, ws + 1):
         u2 = u1 + 1 + (i % 2)
-        v = v + float(np.sum(s(T2, u1 + 1, u2)))
+        v = v + _sum_in_order(s(T2, u1 + 1, u2))
         basel[i - 1] = v / u2
         u1 = u2
-    v = float(np.sum(T2[: 2 * ws + 1]))
+    v = _sum_in_order(T2[: 2 * ws + 1])
     basel[ws] = v / (2 * ws + 1)
     for i in range(ws + 2, n - ws + 1):
         v = v - T2[i - ws - 2] + T2[i + ws - 1]
@@ -306,7 +313,7 @@ def baseline_rolling_ball(y, wm: int, ws: int) -> np.ndarray:
     basel[n - ws] = v / (2 * ws)
     for i in range(n - ws + 2, n + 1):
         u2 = u1 + 1 + (i + 1) % 2
-        v = v - float(np.sum(s(T2, u1, u2 - 1)))
+        v = v - _sum_in_order(s(T2, u1, u2 - 1))
         basel[i - 1] = v / (n - u2 + 1)
         u1 = u2
     return basel
